@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tienda Online 🌴</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f9d976 0%, #f39f86 100%);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #006847;
+      color: white;
+      text-align: center;
+      padding: 1.2rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .product {
+      background-color: rgba(255, 255, 255, 0.95);
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      width: 230px;
+      margin: 1rem;
+      text-align: center;
+      padding: 1rem;
+      transition: transform 0.25s ease;
+    }
+
+    .product:hover {
+      transform: scale(1.07);
+    }
+
+    .product img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background-color: #ff6b35;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #d94c0a;
+    }
+
+    #carrito {
+      background-color: rgba(255, 255, 255, 0.95);
+      margin: 2rem auto;
+      padding: 1rem;
+      max-width: 600px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    #total {
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 1.1rem;
+    }
+
+    footer {
+      background-color: #006847;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+    }
+
+    #contador {
+      background: white;
+      color: #006847;
+      font-weight: bold;
+      border-radius: 50%;
+      padding: 5px 10px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🇨🇷 Tienda Online 🌴</h1>
+    <p>¡Pura vida! Productos hechos con amor tico.</p>
+  </header>
+
+  <div class="container" id="productos"></div>
+
+  <div id="carrito">
+    <h2>🛒 Carrito (<span id="contador">0</span> productos)</h2>
+    <ul id="lista-carrito"></ul>
+    <p id="total">Total: $0.00</p>
+    <button onclick="vaciarCarrito()">Vaciar carrito</button>
+  </div>
+
+  <footer>
+    <p>Gracias por visitar la Tienda Online. ¡Hasta luego, mae! 🇨🇷☕</p>
+  </footer>
+
+  <script>
+    // Productos con imágenes reales y tema tico
+    const productos = [
+      { id: 1, nombre: "Café de Costa Rica", precio: 12.00, imagen: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80" },
+      { id: 2, nombre: "Camiseta Tica", precio: 18.00, imagen: "https://images.unsplash.com/photo-1585386959984-a41552231693?auto=format&fit=crop&w=400&q=80" },
+      { id: 3, nombre: "Gorra Pura Vida", precio: 14.00, imagen: "https://images.unsplash.com/photo-1528701800489-20be1b79860a?auto=format&fit=crop&w=400&q=80" },
+      { id: 4, nombre: "Artesanía", precio: 25.00, imagen: "https://images.unsplash.com/photo-1615887988131-0a8c6f61cc6f?auto=format&fit=crop&w=400&q=80" }
+    ];
+
+    let carrito = [];
+
+    const contenedor = document.getElementById('productos');
+    const contador = document.getElementById('contador');
+
+    // Crear productos
+    productos.forEach(p => {
+      const div = document.createElement('div');
+      div.classList.add('product');
+      div.innerHTML = `
+        <img src="${p.imagen}" alt="${p.nombre}">
+        <h3>${p.nombre}</h3>
+        <p>$${p.precio.toFixed(2)}</p>
+        <button onclick="agregarAlCarrito(${p.id})">Agregar al carrito</button>
+      `;
+      contenedor.appendChild(div);
+    });
+
+    function agregarAlCarrito(id) {
+      const producto = productos.find(p => p.id === id);
+      carrito.push(producto);
+      actualizarCarrito();
+      mostrarNotificacion(producto.nombre);
+    }
+
+    function actualizarCarrito() {
+      const lista = document.getElementById('lista-carrito');
+      lista.innerHTML = '';
+      let total = 0;
+
+      carrito.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = `${item.nombre} - $${item.precio.toFixed(2)}`;
+        lista.appendChild(li);
+        total += item.precio;
+      });
+
+      document.getElementById('total').textContent = `Total: $${total.toFixed(2)}`;
+      contador.textContent = carrito.length;
+    }
+
+    function vaciarCarrito() {
+      carrito = [];
+      actualizarCarrito();
+    }
+
+    function mostrarNotificacion(nombre) {
+      const noti = document.createElement('div');
+      noti.textContent = `✅ ${nombre} agregado al carrito`;
+      noti.style.position = 'fixed';
+      noti.style.bottom = '20px';
+      noti.style.right = '20px';
+      noti.style.background = '#006847';
+      noti.style.color = 'white';
+      noti.style.padding = '10px 15px';
+      noti.style.borderRadius = '10px';
+      noti.style.boxShadow = '0 2px 6px rgba(0,0,0,0.3)';
+      document.body.appendChild(noti);
+
+      setTimeout(() => noti.remove(), 2000);
+    }
+  </script>
+</body>
+</html>
